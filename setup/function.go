@@ -1,8 +1,12 @@
 package setup
 
 import (
+	"crypto/md5"
 	"database/sql"
+	"encoding/hex"
+	"errors"
 
+	"github.com/govwa/util/config"
 	"github.com/govwa/util/database"
 )
 
@@ -16,7 +20,8 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Password hashes are computed at runtime from environment-supplied passwords.
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -42,6 +47,12 @@ var err error
 	}
 }*/
 
+// md5Hex matches the hashing used by the login handler (user.Md5Sum).
+func md5Hex(text string) string {
+	sum := md5.Sum([]byte(text))
+	return hex.EncodeToString(sum[:])
+}
+
 func createUsersTable() error {
 
 	DB, err = database.Connect()
@@ -54,7 +65,10 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	if config.Cfg.AdminPassword == "" || config.Cfg.User1Password == "" {
+		return errors.New("GOVWA_ADMIN_PASSWORD and GOVWA_USER1_PASSWORD must be set to seed users")
+	}
+	_, err = DB.Exec(InsertUsers, md5Hex(config.Cfg.AdminPassword), md5Hex(config.Cfg.User1Password))
 	if err != nil {
 		return err
 	}
