@@ -52,7 +52,7 @@ func setLevelAction(w http.ResponseWriter, r *http.Request, _ httprouter.Params)
 		}{
 			Res : "Success",
 		}
-		util.RenderAsJson(w, res)
+		util.RenderAsJson(w, r, res)
 	}
 }
 
