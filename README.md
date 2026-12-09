@@ -48,6 +48,11 @@ The database password is not stored in config.json. Provide it through the
 `GOVWA_DB_PASSWORD` environment variable (it overrides the `password` field), e.g.
 `export GOVWA_DB_PASSWORD=<your database password>`.
 
+Setup seeds the `admin` and `user1` accounts from the `GOVWA_ADMIN_PASSWORD` and
+`GOVWA_USER1_PASSWORD` environment variables (required). The Client Side
+Authentication lab compares the submitted OTP against the MD5 hex digest in
+`GOVWA_CSA_OTP_MD5` (verification fails if unset).
+
 Run GoVWA 
 ```
 go run app.go 
