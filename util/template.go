@@ -3,6 +3,7 @@ package util
 import (
 	"log"
 	"net/http"
+	"os"
 	"encoding/json"
 	"html/template"
 
@@ -23,9 +24,15 @@ func SafeRender(w http.ResponseWriter, r *http.Request, name string, data map[st
 }
 
 func RenderAsJson(w http.ResponseWriter, data ...interface{}) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Credentials", "true")
-	w.Header().Set("Access-Control-Allow-Methods", "POST, GET")
+	// Cross-origin access is denied by default. A single explicit origin may be
+	// enabled via GOVWA_CORS_ALLOWED_ORIGIN (e.g. https://app.example.com);
+	// wildcard and "null" origins are never accepted.
+	if origin := os.Getenv("GOVWA_CORS_ALLOWED_ORIGIN"); origin != "" && origin != "*" && origin != "null" {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
+		w.Header().Set("Access-Control-Allow-Methods", "POST, GET")
+		w.Header().Add("Vary", "Origin")
+	}
 	w.Header().Set("Content-Type", "application/json")
 	b, err := json.Marshal(data)
 	if err != nil {
