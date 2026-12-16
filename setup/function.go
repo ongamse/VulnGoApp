@@ -2,6 +2,8 @@ package setup
 
 import (
 	"database/sql"
+	"errors"
+	"os"
 
 	"github.com/govwa/util/database"
 )
@@ -16,7 +18,9 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Password hashes are bound at runtime from the environment
+	// (GOVWA_ADMIN_PASSWORD_HASH, GOVWA_USER1_PASSWORD_HASH); none are committed.
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -42,9 +46,28 @@ var err error
 	}
 }*/
 
+// seedPasswordHashes reads the seed users' password hashes from the
+// environment and fails closed when either one is missing.
+func seedPasswordHashes() (string, string, error) {
+	adminHash := os.Getenv("GOVWA_ADMIN_PASSWORD_HASH")
+	user1Hash := os.Getenv("GOVWA_USER1_PASSWORD_HASH")
+	if adminHash == "" || user1Hash == "" {
+		return "", "", errors.New("GOVWA_ADMIN_PASSWORD_HASH and GOVWA_USER1_PASSWORD_HASH must be set to seed users")
+	}
+	return adminHash, user1Hash, nil
+}
+
 func createUsersTable() error {
 
+	adminHash, user1Hash, err := seedPasswordHashes()
+	if err != nil {
+		return err
+	}
+
 	DB, err = database.Connect()
+	if err != nil {
+		return err
+	}
 
 	_, err = DB.Exec(DropUsersTable)
 	if err != nil {
@@ -54,7 +77,7 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	_, err = DB.Exec(InsertUsers, adminHash, user1Hash)
 	if err != nil {
 		return err
 	}
