@@ -30,10 +30,25 @@ go mod download
 
 config.json file is located in config directory.
 
+The database password is not stored in config.json. Export it as an environment variable before running GoVWA (it overrides the `password` field):
+
+```
+export GOVWA_DB_PASSWORD=<your database password>
+```
+
+The seed users' password hashes and the Client Side Authentication OTP hash are also read from the environment (MD5 hex digests, as used by the login and OTP checks). If they are unset, the Setup/Reset action refuses to create the users and the OTP check always fails:
+
+```
+export GOVWA_ADMIN_PASSWORD_HASH=<md5 hex of the admin password>
+export GOVWA_USER1_PASSWORD_HASH=<md5 hex of the user1 password>
+export GOVWA_CSA_OTP_HASH=<md5 hex of the OTP>
+# e.g. printf '%s' 'yourpassword' | md5sum
+```
+
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -78,12 +93,7 @@ docker-compose down --remove-orphans --volumes
 
 ```
 
-GoVWA users:
-
-|uname|password|
-|-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+GoVWA users: `admin` and `user1`. Their passwords are whatever you hash into `GOVWA_ADMIN_PASSWORD_HASH` and `GOVWA_USER1_PASSWORD_HASH` (export them, or put them in a `.env` file next to docker-compose.yml, before running `docker-compose up`).
 
 Explore the vulnerability.
 
