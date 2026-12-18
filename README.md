@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -43,6 +43,12 @@ config.json file is located in config directory.
     "sessionkey:": "G0Vw444"
 }
 
+```
+Do not store the database password in config.json. Export it as an environment
+variable before running GoVWA (and before `docker-compose up`):
+
+```
+export GOVWA_DB_PASSWORD=<your-database-password>
 ```
 Run GoVWA 
 ```
