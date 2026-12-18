@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -43,6 +43,11 @@ config.json file is located in config directory.
     "sessionkey:": "G0Vw444"
 }
 
+```
+The database password is not stored in config.json. Set it through the `GOVWA_DB_PASSWORD` environment variable before starting the app.
+
+```
+export GOVWA_DB_PASSWORD='<your-mysql-password>'
 ```
 Run GoVWA 
 ```
