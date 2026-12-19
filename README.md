@@ -33,7 +33,6 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -43,6 +42,21 @@ config.json file is located in config directory.
     "sessionkey:": "G0Vw444"
 }
 
+```
+The database password is not stored in config.json. Provide it through the
+`GOVWA_DB_PASSWORD` environment variable before running GoVWA:
+
+```
+export GOVWA_DB_PASSWORD='<your-database-password>'
+```
+The passwords of the seeded GoVWA users and the Client Side Authentication
+verification code are not committed either. Choose them and provide them
+through the environment (they are hashed at runtime when the database is set up):
+
+```
+export GOVWA_ADMIN_PASSWORD='<admin-password>'
+export GOVWA_USER1_PASSWORD='<user1-password>'
+export GOVWA_CSA_OTP='<csa-verification-code>'
 ```
 Run GoVWA 
 ```
@@ -70,7 +84,11 @@ Open the URL to access GoVWA and follow the setup instruction to create database
 ```
 git clone https://github.com/0c34/govwa.git
 
-inside govwa directory:
+inside govwa directory (set the database password first, it is not committed):
+export GOVWA_DB_PASSWORD='<your-database-password>'
+export GOVWA_ADMIN_PASSWORD='<admin-password>'
+export GOVWA_USER1_PASSWORD='<user1-password>'
+export GOVWA_CSA_OTP='<csa-verification-code>'
 docker-compose up --build
 
 stop running process using
@@ -78,12 +96,12 @@ docker-compose down --remove-orphans --volumes
 
 ```
 
-GoVWA users:
+GoVWA users (passwords are the values you set in `GOVWA_ADMIN_PASSWORD` and `GOVWA_USER1_PASSWORD`):
 
 |uname|password|
 |-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+|admin|$GOVWA_ADMIN_PASSWORD|
+|user1|$GOVWA_USER1_PASSWORD|
 
 Explore the vulnerability.
 

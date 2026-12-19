@@ -9,7 +9,8 @@
                 <span class="subheader">Setup Database</span>
             <p>
                 Click on the Create / Reset Database button to create or reset your database. 
-                make sure to correct the mysql credentials in /config/config.json
+                make sure to correct the mysql credentials (user in /config/config.json, password in the GOVWA_DB_PASSWORD environment variable).
+                The seeded users' passwords must be provided through the GOVWA_ADMIN_PASSWORD and GOVWA_USER1_PASSWORD environment variables, otherwise the reset fails.
             </p>
 
                 <form id="myform">

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"encoding/json"
+	"os"
 )
 
 type Config struct{
@@ -27,7 +28,22 @@ func LoadConfig()*Config{
 	}
 	configuration := Config{}
 	err = json.Unmarshal(raw, &configuration)
+	// The database password is supplied at runtime via the environment and
+	// is never stored in config/config.json.
+	if pw, ok := os.LookupEnv("GOVWA_DB_PASSWORD"); ok {
+		configuration.Password = pw
+	}
 	return &configuration
+}
+
+// LookupSecret returns the value of a required secret supplied through the
+// environment. It fails closed: an unset or empty variable is an error.
+func LookupSecret(name string) (string, error) {
+	v, ok := os.LookupEnv(name)
+	if !ok || v == "" {
+		return "", fmt.Errorf("environment variable %s must be set", name)
+	}
+	return v, nil
 }
 
 func init(){
