@@ -1,8 +1,11 @@
 package setup
 
 import (
+	"crypto/md5"
 	"database/sql"
+	"encoding/hex"
 
+	"github.com/govwa/util/config"
 	"github.com/govwa/util/database"
 )
 
@@ -16,7 +19,9 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Password hashes are derived at runtime from environment-supplied
+	// passwords (GOVWA_ADMIN_PASSWORD, GOVWA_USER1_PASSWORD); none are committed.
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -42,9 +47,28 @@ var err error
 	}
 }*/
 
+// hashPassword matches the login handler's hashing (user.Md5Sum).
+func hashPassword(text string) string {
+	sum := md5.Sum([]byte(text))
+	return hex.EncodeToString(sum[:])
+}
+
 func createUsersTable() error {
 
+	// Fail closed before touching the database when credentials are missing.
+	adminPass, err := config.LookupSecret("GOVWA_ADMIN_PASSWORD")
+	if err != nil {
+		return err
+	}
+	user1Pass, err := config.LookupSecret("GOVWA_USER1_PASSWORD")
+	if err != nil {
+		return err
+	}
+
 	DB, err = database.Connect()
+	if err != nil {
+		return err
+	}
 
 	_, err = DB.Exec(DropUsersTable)
 	if err != nil {
@@ -54,7 +78,7 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	_, err = DB.Exec(InsertUsers, hashPassword(adminPass), hashPassword(user1Pass))
 	if err != nil {
 		return err
 	}
