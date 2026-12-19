@@ -2,6 +2,8 @@ package setup
 
 import (
 	"database/sql"
+	"errors"
+	"os"
 
 	"github.com/govwa/util/database"
 )
@@ -16,7 +18,10 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Password hashes are supplied at runtime via GOVWA_ADMIN_PASS_HASH and
+	// GOVWA_USER1_PASS_HASH (same hash format the login handler compares with).
+	// The previously committed hashes must be treated as exposed and replaced.
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -54,7 +59,12 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	adminHash := os.Getenv("GOVWA_ADMIN_PASS_HASH")
+	user1Hash := os.Getenv("GOVWA_USER1_PASS_HASH")
+	if adminHash == "" || user1Hash == "" {
+		return errors.New("GOVWA_ADMIN_PASS_HASH and GOVWA_USER1_PASS_HASH environment variables must be set")
+	}
+	_, err = DB.Exec(InsertUsers, adminHash, user1Hash)
 	if err != nil {
 		return err
 	}

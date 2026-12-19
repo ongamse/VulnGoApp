@@ -49,6 +49,15 @@ The database password is not stored in config.json. Provide it through the
 ```
 export GOVWA_DB_PASSWORD='<your mysql password>'
 ```
+The seeded user password hashes and the Client Side Authentication verification
+code hash are also supplied through the environment (MD5 hex digests, the format
+used by the login handler):
+
+```
+export GOVWA_ADMIN_PASS_HASH='<md5 hex of the admin password>'
+export GOVWA_USER1_PASS_HASH='<md5 hex of the user1 password>'
+export GOVWA_CSA_OTP_HASH='<md5 hex of the verification code>'
+```
 Run GoVWA 
 ```
 go run app.go 
