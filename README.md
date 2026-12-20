@@ -29,11 +29,11 @@ go mod download
 #### Modified the config.json file for database configuration
 
 config.json file is located in config directory.
+The database password is not stored in the file; export it as the `GOVWA_DB_PASSWORD` environment variable before running GoVWA.
 
 ```
 {
     "user": "root",
-    "password": "root",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
