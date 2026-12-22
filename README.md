@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "<database password, supplied via the GOVWA_DB_PASSWORD environment variable>",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
