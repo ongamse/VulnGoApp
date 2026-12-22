@@ -99,7 +99,7 @@ func setupActionHandler(w http.ResponseWriter, r *http.Request, _ httprouter.Par
 			Status:  "1",
 			Message: "sucess",
 		})
-		util.RenderAsJson(w, res)
+		util.RenderAsJson(w, r, res)
 
 	}
 }
