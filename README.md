@@ -78,12 +78,17 @@ docker-compose down --remove-orphans --volumes
 
 ```
 
-GoVWA users:
+Seed credentials are supplied through environment variables (nothing is committed to the repository).
+Export them before running GoVWA or `docker-compose up` (setup fails if the user passwords are unset, and
+Client Side Authentication verification is rejected if the OTP is unset):
 
-|uname|password|
-|-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+```
+export GOVWA_ADMIN_PASSWORD=<password for user admin>
+export GOVWA_USER1_PASSWORD=<password for user user1>
+export GOVWA_CSA_OTP=<expected one-time code for the Client Side Authentication lab>
+```
+
+GoVWA users: `admin` and `user1`, with the passwords you set above.
 
 Explore the vulnerability.
 

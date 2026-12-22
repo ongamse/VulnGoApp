@@ -6,6 +6,10 @@ services:
     ports:
     - "8888:8888"
     restart: always
+    environment:
+      - GOVWA_ADMIN_PASSWORD=${GOVWA_ADMIN_PASSWORD:?set GOVWA_ADMIN_PASSWORD}
+      - GOVWA_USER1_PASSWORD=${GOVWA_USER1_PASSWORD:?set GOVWA_USER1_PASSWORD}
+      - GOVWA_CSA_OTP=${GOVWA_CSA_OTP:?set GOVWA_CSA_OTP}
     volumes:
       - .:/app
     depends_on:
