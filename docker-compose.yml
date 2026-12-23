@@ -6,6 +6,8 @@ services:
     ports:
     - "8888:8888"
     restart: always
+    environment:
+      - GOVWA_DB_PASSWORD=${GOVWA_DB_PASSWORD}
     volumes:
       - .:/app
     depends_on:
