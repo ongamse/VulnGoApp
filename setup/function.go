@@ -1,7 +1,11 @@
 package setup
 
 import (
+	"crypto/md5"
 	"database/sql"
+	"encoding/hex"
+	"fmt"
+	"os"
 
 	"github.com/govwa/util/database"
 )
@@ -16,7 +20,9 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Password hashes are computed at runtime from environment-supplied
+	// passwords (GOVWA_ADMIN_PASSWORD, GOVWA_USER1_PASSWORD) and bound as parameters.
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -42,7 +48,28 @@ var err error
 	}
 }*/
 
+// seedPasswordHash returns the stored (md5, matching the login check) hash for
+// the password supplied in the named environment variable. It fails closed when
+// the variable is unset or empty so no default credential is ever seeded.
+func seedPasswordHash(envName string) (string, error) {
+	pw := os.Getenv(envName)
+	if pw == "" {
+		return "", fmt.Errorf("environment variable %s must be set to seed the Users table", envName)
+	}
+	sum := md5.Sum([]byte(pw))
+	return hex.EncodeToString(sum[:]), nil
+}
+
 func createUsersTable() error {
+
+	adminHash, err := seedPasswordHash("GOVWA_ADMIN_PASSWORD")
+	if err != nil {
+		return err
+	}
+	user1Hash, err := seedPasswordHash("GOVWA_USER1_PASSWORD")
+	if err != nil {
+		return err
+	}
 
 	DB, err = database.Connect()
 
@@ -54,7 +81,7 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	_, err = DB.Exec(InsertUsers, adminHash, user1Hash)
 	if err != nil {
 		return err
 	}
