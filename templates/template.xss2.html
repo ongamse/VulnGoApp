@@ -36,7 +36,12 @@
         </div>
     </div>
 </div>
-{{.inlineJS}}
+<script>
+    var id = {{.jsID}}
+    var name = {{.jsName}}
+    var city = {{.jsCity}}
+    var number = {{.jsNumber}}
+</script>
 <script>
     $(document).ready(function(){
         $("#view").on('click', function(){
