@@ -3,6 +3,8 @@ package util
 import (
 	"log"
 	"net/http"
+	"os"
+	"strings"
 	"encoding/json"
 	"html/template"
 
@@ -23,9 +25,14 @@ func SafeRender(w http.ResponseWriter, r *http.Request, name string, data map[st
 }
 
 func RenderAsJson(w http.ResponseWriter, data ...interface{}) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Credentials", "true")
-	w.Header().Set("Access-Control-Allow-Methods", "POST, GET")
+	// Same-origin by default: no CORS headers are emitted unless a single
+	// trusted origin is configured via CORS_ALLOWED_ORIGIN (never "*").
+	if origin := strings.TrimSpace(os.Getenv("CORS_ALLOWED_ORIGIN")); origin != "" && origin != "*" && origin != "null" {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
+		w.Header().Set("Access-Control-Allow-Methods", "POST, GET")
+		w.Header().Add("Vary", "Origin")
+	}
 	w.Header().Set("Content-Type", "application/json")
 	b, err := json.Marshal(data)
 	if err != nil {
