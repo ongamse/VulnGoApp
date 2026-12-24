@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -44,6 +44,10 @@ config.json file is located in config directory.
 }
 
 ```
+The database password is not stored in config.json. Provide it at runtime through the `GOVWA_DB_PASSWORD` environment variable (for example `export GOVWA_DB_PASSWORD=<your-db-password>`). With docker-compose, set the same variable before running `docker-compose up`.
+
+The seeded user passwords and the Client Side Authentication verification code are not stored in the source. Provide them at runtime before using Setup/Reset and the CSA lab: `GOVWA_ADMIN_PASSWORD`, `GOVWA_USER1_PASSWORD` and `GOVWA_CSA_OTP`. Setup/Reset and the CSA verification fail closed when these are unset.
+
 Run GoVWA 
 ```
 go run app.go 
