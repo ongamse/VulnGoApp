@@ -16,6 +16,7 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
+	// Seed data: MD5 digests of the publicly documented demo passwords (see README); not live credentials.
 	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
