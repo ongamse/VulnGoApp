@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"io/ioutil"
+	"os"
 	"encoding/json"
 )
 
@@ -15,6 +16,11 @@ type Config struct{
 	Webserver string
 	Webport string
 	Sessionkey string
+
+	// Runtime-only secrets, loaded from the environment (never from config.json).
+	AdminPassword string `json:"-"`
+	User1Password string `json:"-"`
+	CsaOTP        string `json:"-"`
 }
 
 var Cfg *Config
@@ -27,6 +33,15 @@ func LoadConfig()*Config{
 	}
 	configuration := Config{}
 	err = json.Unmarshal(raw, &configuration)
+	// The database password is supplied at runtime, never stored in config.json.
+	// The previously committed password remains in git history and must be rotated.
+	if pass, ok := os.LookupEnv("GOVWA_DB_PASSWORD"); ok {
+		configuration.Password = pass
+	}
+	// Seed-user passwords and the client-side-auth OTP are also supplied at runtime only.
+	configuration.AdminPassword = os.Getenv("GOVWA_ADMIN_PASSWORD")
+	configuration.User1Password = os.Getenv("GOVWA_USER1_PASSWORD")
+	configuration.CsaOTP = os.Getenv("GOVWA_CSA_OTP")
 	return &configuration
 }
 

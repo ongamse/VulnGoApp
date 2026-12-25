@@ -2,7 +2,10 @@ package setup
 
 import (
 	"database/sql"
+	"errors"
 
+	"github.com/govwa/user"
+	"github.com/govwa/util/config"
 	"github.com/govwa/util/database"
 )
 
@@ -16,7 +19,9 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Seed users are inserted with bound parameters; the password hashes are
+	// computed at runtime from environment-supplied passwords (see seedUsers).
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -42,9 +47,29 @@ var err error
 	}
 }*/
 
+// seedUserHashes hashes the env-supplied seed passwords exactly as the login
+// path does (user.Md5Sum). It fails closed when either password is unset, so
+// no default credentials are ever created.
+func seedUserHashes() (string, string, error) {
+	adminPass := config.Cfg.AdminPassword
+	user1Pass := config.Cfg.User1Password
+	if adminPass == "" || user1Pass == "" {
+		return "", "", errors.New("GOVWA_ADMIN_PASSWORD and GOVWA_USER1_PASSWORD must be set to seed users")
+	}
+	return user.Md5Sum(adminPass), user.Md5Sum(user1Pass), nil
+}
+
 func createUsersTable() error {
 
+	adminHash, user1Hash, err := seedUserHashes()
+	if err != nil {
+		return err
+	}
+
 	DB, err = database.Connect()
+	if err != nil {
+		return err
+	}
 
 	_, err = DB.Exec(DropUsersTable)
 	if err != nil {
@@ -54,7 +79,7 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	_, err = DB.Exec(InsertUsers, adminHash, user1Hash)
 	if err != nil {
 		return err
 	}
