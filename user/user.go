@@ -20,12 +20,8 @@ import (
 )
 
 /*
-uname : admin
-pass : govwaadmin
-
-uname : user1
-pass : govwauser1
-
+Seed users (admin, user1) are created by setup using the passwords supplied in
+GOVWA_ADMIN_PASSWORD and GOVWA_USER1_PASSWORD.
 */
 
 type Self struct{} //oop like syntax

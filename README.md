@@ -82,12 +82,18 @@ docker-compose down --remove-orphans --volumes
 
 ```
 
-GoVWA users:
+GoVWA users (`admin` and `user1`) are created by the setup/reset page. Their
+passwords and the verification code for the Client Side Authentication lab are
+not stored in the repository; choose them and export them before starting GoVWA:
 
-|uname|password|
-|-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+|variable|purpose|
+|--------|-------|
+|`GOVWA_ADMIN_PASSWORD`|password of the `admin` user|
+|`GOVWA_USER1_PASSWORD`|password of the `user1` user|
+|`GOVWA_CSA_OTP`|expected verification code for the Client Side Authentication lab|
+
+If a variable is unset, setup will not create the users and the OTP check
+always fails.
 
 Explore the vulnerability.
 
