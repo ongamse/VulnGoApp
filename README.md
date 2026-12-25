@@ -30,10 +30,14 @@ go mod download
 
 config.json file is located in config directory.
 
+The database password is not stored in config.json. Export it as the
+`GOVWA_DB_PASSWORD` environment variable before running GoVWA (with docker-compose
+the same variable sets the MySQL user password).
+
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
