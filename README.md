@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -44,6 +44,24 @@ config.json file is located in config directory.
 }
 
 ```
+The database password is not stored in config.json. Provide it through the
+`GOVWA_DB_PASSWORD` environment variable (also required by docker-compose):
+
+```
+export GOVWA_DB_PASSWORD='<your-db-password>'
+```
+
+The setup page seeds the `admin` and `user1` accounts from the
+`GOVWA_ADMIN_PASSWORD` and `GOVWA_USER1_PASSWORD` environment variables, and the
+Client Side Authentication lab checks its verification code against
+`GOVWA_CSA_OTP`. Set them before running setup (setup/verification fails if unset):
+
+```
+export GOVWA_ADMIN_PASSWORD='<admin-password>'
+export GOVWA_USER1_PASSWORD='<user1-password>'
+export GOVWA_CSA_OTP='<verification-code>'
+```
+
 Run GoVWA 
 ```
 go run app.go 
@@ -78,12 +96,8 @@ docker-compose down --remove-orphans --volumes
 
 ```
 
-GoVWA users:
-
-|uname|password|
-|-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+GoVWA users: `admin` and `user1`, with the passwords you set in
+`GOVWA_ADMIN_PASSWORD` / `GOVWA_USER1_PASSWORD` before running setup.
 
 Explore the vulnerability.
 
