@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -44,6 +44,13 @@ config.json file is located in config directory.
 }
 
 ```
+The database password is not stored in config.json. Provide it through the
+`GOVWA_DB_PASSWORD` environment variable (also required by docker-compose):
+
+```
+export GOVWA_DB_PASSWORD='<your-db-password>'
+```
+
 Run GoVWA 
 ```
 go run app.go 
