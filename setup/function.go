@@ -1,7 +1,11 @@
 package setup
 
 import (
+	"crypto/md5"
 	"database/sql"
+	"encoding/hex"
+	"errors"
+	"os"
 
 	"github.com/govwa/util/database"
 )
@@ -16,7 +20,8 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Password digests are bound at runtime from the environment (see seedPasswordHashes).
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -42,9 +47,35 @@ var err error
 	}
 }*/
 
+// seedPasswordHashes reads the demo account passwords from the environment and
+// returns their digests (same scheme the login handler verifies against).
+// It fails closed when either variable is unset or empty.
+func seedPasswordHashes() (adminHash, user1Hash string, err error) {
+	adminPw := os.Getenv("GOVWA_ADMIN_PASSWORD")
+	user1Pw := os.Getenv("GOVWA_USER1_PASSWORD")
+	if adminPw == "" || user1Pw == "" {
+		return "", "", errors.New("GOVWA_ADMIN_PASSWORD and GOVWA_USER1_PASSWORD environment variables must be set")
+	}
+	return md5Sum(adminPw), md5Sum(user1Pw), nil
+}
+
+func md5Sum(text string) string {
+	hasher := md5.New()
+	hasher.Write([]byte(text))
+	return hex.EncodeToString(hasher.Sum(nil))
+}
+
 func createUsersTable() error {
 
+	adminHash, user1Hash, err := seedPasswordHashes()
+	if err != nil {
+		return err
+	}
+
 	DB, err = database.Connect()
+	if err != nil {
+		return err
+	}
 
 	_, err = DB.Exec(DropUsersTable)
 	if err != nil {
@@ -54,7 +85,7 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	_, err = DB.Exec(InsertUsers, adminHash, user1Hash)
 	if err != nil {
 		return err
 	}
