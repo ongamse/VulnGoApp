@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -43,6 +43,13 @@ config.json file is located in config directory.
     "sessionkey:": "G0Vw444"
 }
 
+```
+The database password is not stored in config.json. Provide it through the
+`GOVWA_DB_PASSWORD` environment variable (for docker-compose, also used as the
+MySQL user password):
+
+```
+export GOVWA_DB_PASSWORD='<your-database-password>'
 ```
 Run GoVWA 
 ```
@@ -78,12 +85,28 @@ docker-compose down --remove-orphans --volumes
 
 ```
 
-GoVWA users:
+GoVWA users (`admin` and `user1`) are created by the Setup/Reset page. Their
+passwords, and the verification code used by the Client Side Authentication
+lab, are not stored in the source; choose values and provide them through the
+environment before starting GoVWA (the setup action and the lab fail closed if
+they are unset):
 
-|uname|password|
-|-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+```
+export GOVWA_ADMIN_PASSWORD='<password-for-admin>'
+export GOVWA_USER1_PASSWORD='<password-for-user1>'
+export GOVWA_CSA_OTP='<verification-code>'
+```
+
+Log in with the passwords you chose. The Client Side Authentication lab
+verification code is the `GOVWA_CSA_OTP` value.
+
+JSON endpoints are same-origin only by default. To allow cross-origin browser
+access from specific trusted origins, set a comma-separated allowlist (exact
+origins; `*` is never accepted):
+
+```
+export GOVWA_ALLOWED_ORIGINS='https://app.example.com,https://other.example.com'
+```
 
 Explore the vulnerability.
 
