@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"encoding/json"
+	"os"
 )
 
 type Config struct{
@@ -27,6 +28,13 @@ func LoadConfig()*Config{
 	}
 	configuration := Config{}
 	err = json.Unmarshal(raw, &configuration)
+	if err != nil{
+		fmt.Println(err.Error())
+	}
+	// The database password is supplied at runtime, not stored in config.json.
+	if pass, ok := os.LookupEnv("GOVWA_DB_PASSWORD"); ok{
+		configuration.Password = pass
+	}
 	return &configuration
 }
 
