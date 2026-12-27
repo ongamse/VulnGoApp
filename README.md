@@ -100,6 +100,14 @@ export GOVWA_CSA_OTP='<verification-code>'
 Log in with the passwords you chose. The Client Side Authentication lab
 verification code is the `GOVWA_CSA_OTP` value.
 
+JSON endpoints are same-origin only by default. To allow cross-origin browser
+access from specific trusted origins, set a comma-separated allowlist (exact
+origins; `*` is never accepted):
+
+```
+export GOVWA_ALLOWED_ORIGINS='https://app.example.com,https://other.example.com'
+```
+
 Explore the vulnerability.
 
 #### Contributor

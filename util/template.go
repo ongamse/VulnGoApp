@@ -3,6 +3,8 @@ package util
 import (
 	"log"
 	"net/http"
+	"os"
+	"strings"
 	"encoding/json"
 	"html/template"
 
@@ -22,10 +24,29 @@ func SafeRender(w http.ResponseWriter, r *http.Request, name string, data map[st
 	}
 }
 
-func RenderAsJson(w http.ResponseWriter, data ...interface{}) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Credentials", "true")
-	w.Header().Set("Access-Control-Allow-Methods", "POST, GET")
+// allowedOrigin reports whether origin is listed in the comma-separated
+// GOVWA_ALLOWED_ORIGINS environment variable. The wildcard is never honoured
+// and an unset variable means same-origin only.
+func allowedOrigin(origin string) bool {
+	if origin == "" || origin == "*" {
+		return false
+	}
+	for _, o := range strings.Split(os.Getenv("GOVWA_ALLOWED_ORIGINS"), ",") {
+		o = strings.TrimSpace(o)
+		if o != "" && o != "*" && o == origin {
+			return true
+		}
+	}
+	return false
+}
+
+func RenderAsJson(w http.ResponseWriter, r *http.Request, data ...interface{}) {
+	w.Header().Add("Vary", "Origin")
+	if origin := r.Header.Get("Origin"); allowedOrigin(origin) {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
+		w.Header().Set("Access-Control-Allow-Methods", "POST, GET")
+	}
 	w.Header().Set("Content-Type", "application/json")
 	b, err := json.Marshal(data)
 	if err != nil {
