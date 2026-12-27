@@ -6,6 +6,8 @@ services:
     ports:
     - "8888:8888"
     restart: always
+    environment:
+      - GOVWA_DB_PASSWORD=${GOVWA_DB_PASSWORD:?set GOVWA_DB_PASSWORD}
     volumes:
       - .:/app
     depends_on:
@@ -20,7 +22,7 @@ services:
     environment: 
       - MYSQL_ROOT_HOST=mysql-host
       - MYSQL_USER=govwauser
-      - MYSQL_PASSWORD=govwaP@ss
+      - MYSQL_PASSWORD=${GOVWA_DB_PASSWORD:?set GOVWA_DB_PASSWORD}
       - MYSQL_DATABASE=govwa
       - MYSQL_ROOT_PASSWORD=admin321
     
