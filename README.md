@@ -48,6 +48,12 @@ The database password is read from the `GOVWA_DB_PASSWORD` environment variable 
 ```
 export GOVWA_DB_PASSWORD=<your database password>
 ```
+The seeded user passwords and the client-side-auth OTP are not stored in the source; set them before running setup:
+```
+export GOVWA_ADMIN_PASSWORD=<admin password>
+export GOVWA_USER1_PASSWORD=<user1 password>
+export GOVWA_CSA_OTP=<one-time code for the Client Side Authentication lab>
+```
 Run GoVWA 
 ```
 go run app.go 
@@ -82,12 +88,7 @@ docker-compose down --remove-orphans --volumes
 
 ```
 
-GoVWA users:
-
-|uname|password|
-|-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+GoVWA users (`admin` and `user1`): passwords are the values of `GOVWA_ADMIN_PASSWORD` and `GOVWA_USER1_PASSWORD` that you set before running Setup/Reset.
 
 Explore the vulnerability.
 
