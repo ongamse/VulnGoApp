@@ -1,10 +1,25 @@
 package setup
 
 import (
+	"crypto/md5"
 	"database/sql"
+	"encoding/hex"
+	"errors"
+	"os"
 
 	"github.com/govwa/util/database"
 )
+
+// seedPasswordHash returns the stored (MD5, matching the login check) digest
+// of the seed password supplied in the given environment variable.
+func seedPasswordHash(envName string) (string, error) {
+	pw := os.Getenv(envName)
+	if pw == "" {
+		return "", errors.New(envName + " is not set")
+	}
+	sum := md5.Sum([]byte(pw))
+	return hex.EncodeToString(sum[:]), nil
+}
 
 const (
 	DropUsersTable = `DROP TABLE IF EXISTS Users`
@@ -16,7 +31,8 @@ const (
 		PRIMARY KEY (id)
 	  ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1`
 
-	InsertUsers = `INSERT INTO Users VALUES (1,'admin','9f3b6fa4703a5ba96fda0dee48ec76fc'),(2,'user1','ff1d5c0015a535b01a5d03a373bf06f6')`
+	// Password digests are computed at runtime from env-supplied seed passwords.
+	InsertUsers = `INSERT INTO Users VALUES (1,'admin',?),(2,'user1',?)`
 
 	DropProfilesTable = `DROP TABLE IF EXISTS Profile`
 
@@ -44,8 +60,16 @@ var err error
 
 func createUsersTable() error {
 
-	DB, err = database.Connect()
+	adminHash, err := seedPasswordHash("GOVWA_ADMIN_PASSWORD")
+	if err != nil {
+		return err
+	}
+	user1Hash, err := seedPasswordHash("GOVWA_USER1_PASSWORD")
+	if err != nil {
+		return err
+	}
 
+	DB, err = database.Connect()
 	_, err = DB.Exec(DropUsersTable)
 	if err != nil {
 		return err
@@ -54,7 +78,7 @@ func createUsersTable() error {
 	if err != nil {
 		return err
 	}
-	_, err = DB.Exec(InsertUsers)
+	_, err = DB.Exec(InsertUsers, adminHash, user1Hash)
 	if err != nil {
 		return err
 	}
