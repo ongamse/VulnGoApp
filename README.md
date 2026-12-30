@@ -50,6 +50,17 @@ Leave `password` empty in config.json and provide the database password through 
 ```
 export GOVWA_DB_PASSWORD='<your database password>'
 ```
+The seed users' password hashes and the Client Side Authentication verification code hash are
+also supplied through the environment (they are not stored in the repository). Each value is the
+MD5 hex digest (32 characters) of the plaintext, matching what the login handler computes.
+Setup (`/setupaction`) refuses to create the Users table if the user hashes are unset, and
+`/verify` never succeeds if `GOVWA_CSA_CODE_HASH` is unset:
+
+```
+export GOVWA_ADMIN_PASSWORD_HASH="$(printf '%s' 'govwaadmin' | md5sum | cut -d' ' -f1)"
+export GOVWA_USER1_PASSWORD_HASH="$(printf '%s' 'govwauser1' | md5sum | cut -d' ' -f1)"
+export GOVWA_CSA_CODE_HASH="$(printf '%s' '<verification code of your choice>' | md5sum | cut -d' ' -f1)"
+```
 Run GoVWA 
 ```
 go run app.go 
