@@ -57,6 +57,10 @@ export GOVWA_USER1_PASSWORD=<password for user1>
 export GOVWA_CSA_OTP=<verification code for the CSA lab>
 ```
 
+JSON endpoints only allow same-origin callers by default. To allow specific cross-origin
+callers, set a comma-separated list of exact origins (no wildcard):
+`export GOVWA_CORS_ORIGINS=https://app.example.com,https://other.example.com`
+
 Run GoVWA 
 ```
 go run app.go 
