@@ -36,16 +36,20 @@
         </div>
     </div>
 </div>
-{{.inlineJS}}
+<script>
+    var id = {{.jsID}}
+    var name = {{.jsName}}
+    var city = {{.jsCity}}
+    var number = {{.jsNumber}}
+</script>
 <script>
     $(document).ready(function(){
         $("#view").on('click', function(){
             $("#profile").modal("show")
-            $('#profile').find('.modal-body').append('\
-                <p>name '+name+'</p>\
-                <p>City '+city+'</p>\
-                <p>Number'+number+'</p>\
-                ');
+            var body = $('#profile').find('.modal-body')
+            body.append($('<p>').text('name '+name))
+            body.append($('<p>').text('City '+city))
+            body.append($('<p>').text('Number'+number))
         })
         $("#profile").on('hidden.bs.modal', function(){
             $('#profile').find('.modal-body').html("")

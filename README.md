@@ -33,7 +33,7 @@ config.json file is located in config directory.
 ```
 {
     "user": "root",
-    "password": "root",
+    "password": "",
     "dbname": "govwa",
     "sqlhost": "localhost",
     "sqlport": "3306",
@@ -44,6 +44,23 @@ config.json file is located in config directory.
 }
 
 ```
+
+The database password is not stored in config.json. Export it before running:
+`export GOVWA_DB_PASSWORD=<your database password>`
+
+The seed user passwords and the Client Side Authentication OTP are also supplied at runtime
+(they are no longer hard-coded as digests in the source). Export them before running
+the app and using the Setup/Reset page:
+```
+export GOVWA_ADMIN_PASSWORD=<password for admin>
+export GOVWA_USER1_PASSWORD=<password for user1>
+export GOVWA_CSA_OTP=<verification code for the CSA lab>
+```
+
+JSON endpoints only allow same-origin callers by default. To allow specific cross-origin
+callers, set a comma-separated list of exact origins (no wildcard):
+`export GOVWA_CORS_ORIGINS=https://app.example.com,https://other.example.com`
+
 Run GoVWA 
 ```
 go run app.go 
@@ -82,8 +99,8 @@ GoVWA users:
 
 |uname|password|
 |-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+|admin|value of GOVWA_ADMIN_PASSWORD|
+|user1|value of GOVWA_USER1_PASSWORD|
 
 Explore the vulnerability.
 
