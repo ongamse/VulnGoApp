@@ -20,12 +20,8 @@ import (
 )
 
 /*
-uname : admin
-pass : govwaadmin
-
-uname : user1
-pass : govwauser1
-
+Seed users (admin, user1) get their passwords from the environment:
+GOVWA_ADMIN_PASSWORD and GOVWA_USER1_PASSWORD (see README.md).
 */
 
 type Self struct{} //oop like syntax
