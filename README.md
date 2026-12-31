@@ -85,10 +85,20 @@ docker-compose down --remove-orphans --volumes
 
 GoVWA users:
 
-|uname|password|
+|uname|password (environment variable)|
 |-----|--------|
-|admin|govwaadmin|
-|user1|govwauser1|
+|admin|`GOVWA_ADMIN_PASSWORD`|
+|user1|`GOVWA_USER1_PASSWORD`|
+
+The passwords are not committed to the repository. Set both variables, plus `GOVWA_CSA_OTP`
+(the verification code for the Client Side Authentication lab), before running the setup/reset
+action. Setup fails closed if they are missing:
+
+```
+export GOVWA_ADMIN_PASSWORD='<admin password>'
+export GOVWA_USER1_PASSWORD='<user1 password>'
+export GOVWA_CSA_OTP='<verification code>'
+```
 
 Explore the vulnerability.
 

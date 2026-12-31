@@ -35,6 +35,23 @@ func LoadConfig()*Config{
 	return &configuration
 }
 
+// Seed credentials are never committed; they are supplied at runtime through the environment.
+const (
+	EnvAdminPassword = "GOVWA_ADMIN_PASSWORD"
+	EnvUserPassword  = "GOVWA_USER1_PASSWORD"
+	EnvCSAOTP        = "GOVWA_CSA_OTP"
+)
+
+// RequiredEnv returns the value of the named environment variable and
+// fails closed (error) when it is unset or empty.
+func RequiredEnv(name string) (string, error) {
+	v := os.Getenv(name)
+	if v == "" {
+		return "", fmt.Errorf("environment variable %s must be set", name)
+	}
+	return v, nil
+}
+
 func init(){
 	Cfg = LoadConfig()
 	url := fmt.Sprintf("%s:%s/",Cfg.Webserver,Cfg.Webport)
